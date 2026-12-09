@@ -14,6 +14,8 @@ primeira visita. Não é preciso baixar cada jogo por WhatsApp.
 - Jogos P2P opcionais usam **WebRTC** com sala por código curto, sem voz,
   câmera ou vídeo.
 
+**Endereço publicado:** <https://roddamasceno.github.io/DigitalPlayground/>
+
 Os metadados do catálogo não incluem dados pessoais e os títulos exibidos são
 neutros. Os arquivos dos jogos foram preservados, com exceção da remoção de
 nomes pessoais para a publicação. Se você editar um jogo, rode
@@ -44,6 +46,10 @@ launcher usa a última versão verificada do catálogo e os jogos já baixados.
 
 ## Publicar no GitHub Pages
 
+Este projeto já está publicado em
+<https://roddamasceno.github.io/DigitalPlayground/>. As instruções abaixo
+servem para republicar em outro repositório ou recriar a configuração.
+
 Pré-requisitos: uma conta no GitHub e o [Node.js](https://nodejs.org/) 20 ou
 mais recente.
 
@@ -64,7 +70,7 @@ partir do endereço `*.github.io/<repositorio>/`. Não é preciso configurar nad
 Depois de publicar (e depois de cada atualização), confira a publicação:
 
 ```powershell
-node tools/verificar-publicado.mjs https://SEU-USUARIO.github.io/SEU-REPO/
+node tools/verificar-publicado.mjs https://roddamasceno.github.io/DigitalPlayground/
 ```
 
 O comando baixa o catálogo, valida a assinatura, confere o tamanho e o SHA-256
