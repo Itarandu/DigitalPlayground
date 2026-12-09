@@ -1,0 +1,19 @@
+# PeerJS vendorizado
+
+Arquivo: `peerjs-1.5.5.min.js`
+Origem: pacote npm `peerjs@1.5.5`, arquivo `dist/peerjs.min.js`
+SHA-256: `7604d8c31bec4f134b0d15c2d80b1d095ea18af005354f439f14291fcd7b4168`
+Licença: MIT (veja `peerjs-1.5.5.LICENSE.txt`)
+
+Este arquivo não é publicado no site. Ele é usado apenas por
+`tools/montar-runtime.mjs` para gerar `p2p/runtime.js`, que é o arquivo
+verificado por hash e injetado nos jogos P2P.
+
+Para atualizar o PeerJS:
+
+1. Baixe a nova versão do npm.
+2. Substitua o arquivo e a licença.
+3. Atualize o hash fixado em `tools/montar-runtime.mjs`.
+4. Rode `node tools/montar-runtime.mjs`.
+5. Rode `node tools/publicar.mjs` para atualizar o hash embutido no launcher.
+6. Rode os testes P2P antes de publicar.

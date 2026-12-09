@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P2P Teste</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; padding: 16px; color: #3d3350; background: #f7f4ff; }
+  h1 { font-size: 20px; margin: 0 0 10px; }
+  button, input { font: inherit; padding: 8px 12px; border-radius: 10px; border: 1px solid #c9bce6; background: #fff; }
+  button { cursor: pointer; }
+  #pedidos { display: flex; flex-direction: column; gap: 6px; margin: 10px 0; }
+  pre { background: #fff; border: 1px solid #e2d9f5; border-radius: 10px; padding: 10px; max-height: 150px; overflow: auto; font-size: 12px; white-space: pre-wrap; }
+  .linha { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+  #status { font-weight: 700; }
+</style>
+</head>
+<body>
+  <h1>P2P Teste</h1>
+  <p>API: <span id="api">?</span> · RTC: <span id="rtc">?</span> · fetch: <span id="fetch">?</span></p>
+  <p>Status: <span id="status">—</span></p>
+  <div class="linha">
+    <input id="codigo" placeholder="Código da sala" autocomplete="off" autocapitalize="characters" maxlength="8">
+    <button id="hospedar" type="button">Hospedar</button>
+    <button id="entrar" type="button">Entrar</button>
+  </div>
+  <div id="pedidos"></div>
+  <div class="linha">
+    <button id="iniciar" type="button">Iniciar partida</button>
+    <button id="enviar" type="button">Enviar "oi"</button>
+  </div>
+  <pre id="log"></pre>
+  <p>Recebido:</p>
+  <pre id="recebido"></pre>
+<script>
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var n = 0;
+  function log() {
+    $('log').textContent += Array.prototype.join.call(arguments, ' ') + '\n';
+  }
+  $('api').textContent = typeof window.CatalogoP2P;
+  $('rtc').textContent = typeof RTCPeerConnection;
+  $('fetch').textContent = typeof fetch;
+
+  function callbacks(prefixo) {
+    return {
+      aoPronto: function (d) {
+        $('status').textContent = 'pronto';
+        $('codigo').value = d.codigo;
+        log(prefixo, 'pronto', d.codigo, 'jogadores=' + d.jogadores.length);
+      },
+      aoPedido: function (d) {
+        log(prefixo, 'pedido', d.nome);
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = 'Aprovar ' + d.nome;
+        b.addEventListener('click', function () {
+          window.CatalogoP2P.aprovar(d.id, true);
+          b.remove();
+        });
+        $('pedidos').append(b);
+      },
+      aoEntrar: function (d) { log(prefixo, 'entrou', d.nome); },
+      aoJogadorSaiu: function (d) { log(prefixo, 'saiu', d.nome); },
+      aoIniciar: function (d) {
+        $('status').textContent = 'iniciado';
+        log(prefixo, 'iniciou', 'jogadores=' + d.jogadores.length);
+      },
+      aoDados: function (d) {
+        $('recebido').textContent = JSON.stringify(d.dados);
+        log(prefixo, 'dados de', d.de);
+      },
+      aoSair: function (d) { log(prefixo, 'sair:', d.motivo); },
+      aoErro: function (d) {
+        $('status').textContent = 'erro';
+        log(prefixo, 'erro', d.codigo, d.mensagem);
+      },
+      aoStatus: function (s) { log(prefixo, 'status', s); }
+    };
+  }
+
+  $('hospedar').addEventListener('click', function () {
+    try {
+      window.CatalogoP2P.hospedar(Object.assign({ nome: 'Anfitriao', maxJogadores: 8 }, callbacks('H')));
+    } catch (e) { log('H excecao', e.message); }
+  });
+
+  $('entrar').addEventListener('click', function () {
+    try {
+      window.CatalogoP2P.entrar(Object.assign({ codigo: $('codigo').value, nome: 'Convidado' }, callbacks('C')));
+    } catch (e) { log('C excecao', e.message); }
+  });
+
+  $('iniciar').addEventListener('click', function () {
+    var ok = window.CatalogoP2P.iniciar({ turno: 1 });
+    log('iniciar', ok);
+  });
+
+  $('enviar').addEventListener('click', function () {
+    n += 1;
+    var ok = window.CatalogoP2P.enviar({ oi: n });
+    log('enviar', ok);
+  });
+</script>
+</body>
+</html>

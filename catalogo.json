@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "catalogVersion": 2,
+  "generatedAt": "2026-12-09T02:44:47.914Z",
+  "games": [
+    {
+      "id": "jogo-da-silaba",
+      "title": "Jogo da Sílaba",
+      "description": "Monte palavras e treine as sílabas de um jeito divertido.",
+      "emoji": "🔤",
+      "version": "1.0.0",
+      "bytes": 53092,
+      "sha256": "e0ed7b25d4a0643821df4fba40291c0c60e039f9f26b74a0f05a89f393e31499",
+      "capabilities": []
+    },
+    {
+      "id": "memoria",
+      "title": "Memória Fofinha",
+      "description": "Jogo da memória para dois jogadores no mesmo aparelho.",
+      "emoji": "💞",
+      "version": "1.0.0",
+      "bytes": 37419,
+      "sha256": "935709af80a5f6a93f2a436007921e7350ccc698d0e3b8394c414ceb2ab48eed",
+      "capabilities": []
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+segredos/
+*.pem
+node_modules/
+tests/tmp/
+.DS_Store
+Thumbs.db

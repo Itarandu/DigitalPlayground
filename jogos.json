@@ -1,0 +1,20 @@
+{
+  "games": [
+    {
+      "id": "jogo-da-silaba",
+      "title": "Jogo da Sílaba",
+      "description": "Monte palavras e treine as sílabas de um jeito divertido.",
+      "emoji": "🔤",
+      "version": "1.0.0",
+      "capabilities": []
+    },
+    {
+      "id": "memoria",
+      "title": "Memória Fofinha",
+      "description": "Jogo da memória para dois jogadores no mesmo aparelho.",
+      "emoji": "💞",
+      "version": "1.0.0",
+      "capabilities": []
+    }
+  ]
+}

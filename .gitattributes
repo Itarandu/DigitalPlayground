@@ -1,0 +1,20 @@
+# Mantém os arquivos dos jogos, o catálogo assinado e o runtime P2P
+# exatamente como foram gerados/verificados (sem conversão de fim de linha).
+* text=auto eol=lf
+
+*.html text eol=lf
+*.json text eol=lf
+*.mjs text eol=lf
+*.js text eol=lf
+*.css text eol=lf
+*.md text eol=lf
+*.webmanifest text eol=lf
+*.ps1 text eol=crlf
+
+jogos/*.html -text
+catalogo.json -text
+catalogo.sig -text
+p2p/runtime.js -text
+tools/fornecedores/*.min.js -text
+
+*.png binary

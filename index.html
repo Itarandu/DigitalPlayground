@@ -1,0 +1,1495 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net https://raw.githubusercontent.com wss://0.peerjs.com; manifest-src 'self'; worker-src 'self'; frame-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+  <title>Meus Jogos</title>
+  <meta name="description" content="Catálogo de jogos que funciona no celular e também offline." />
+  <meta name="theme-color" content="#fff6fb" />
+  <meta name="color-scheme" content="light" />
+  <meta name="format-detection" content="telephone=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Meus Jogos" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icones/icone-192.png" sizes="192x192" type="image/png" />
+  <link rel="apple-touch-icon" href="./icones/icone-180.png" />
+  <style>
+    :root {
+      --bg1: #fff6fb;
+      --bg2: #f2f6ff;
+      --bg3: #f4fff8;
+      --card: rgba(255, 255, 255, 0.82);
+      --card-solid: #ffffff;
+      --ink: #675777;
+      --ink-soft: #8d7d9d;
+      --pink: #f7c6d9;
+      --pink-deep: #e88fb2;
+      --lilac: #d9d2f7;
+      --lilac-deep: #a99ae0;
+      --mint: #cfeee3;
+      --mint-deep: #6fc3a5;
+      --peach: #ffe1cc;
+      --peach-deep: #efa96f;
+      --amber: #f4c86a;
+      --red: #e77d8f;
+      --green: #62b98d;
+      --shadow: 0 14px 40px rgba(146, 117, 170, 0.16);
+      --shadow-soft: 0 6px 18px rgba(146, 117, 170, 0.12);
+      --radius: 26px;
+      --font: "Trebuchet MS", "Segoe UI", "Arial Rounded MT Bold", "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      font-family: var(--font);
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 8% 8%, #ffe3f1 0 16%, transparent 17%),
+        radial-gradient(circle at 92% 12%, #e5e9ff 0 14%, transparent 15%),
+        radial-gradient(circle at 88% 92%, #dff8ec 0 18%, transparent 19%),
+        linear-gradient(160deg, var(--bg1), var(--bg2) 48%, var(--bg3));
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+    [hidden] { display: none !important; }
+    button { font: inherit; }
+    :focus-visible { outline: 3px solid var(--lilac-deep); outline-offset: 3px; }
+
+    .pular {
+      position: absolute;
+      left: -999px;
+      top: 0;
+      z-index: 100;
+      background: #fff;
+      color: var(--ink);
+      padding: 12px 18px;
+      border-radius: 0 0 14px 0;
+      font-weight: 700;
+    }
+    .pular:focus { left: 0; }
+
+    .app {
+      width: min(100%, 1080px);
+      margin: 0 auto;
+      padding:
+        max(20px, env(safe-area-inset-top))
+        max(18px, env(safe-area-inset-right))
+        max(36px, env(safe-area-inset-bottom))
+        max(18px, env(safe-area-inset-left));
+    }
+
+    .topo {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin: 8px 0 22px;
+    }
+    .marca {
+      flex: none;
+      width: clamp(58px, 15vw, 76px);
+      height: clamp(58px, 15vw, 76px);
+      display: grid;
+      place-items: center;
+      font-size: clamp(30px, 8vw, 40px);
+      border-radius: 24px;
+      background: linear-gradient(150deg, #fff, #ffe7f1 55%, #e9e4ff);
+      box-shadow: var(--shadow-soft), inset 0 0 0 1px rgba(255, 255, 255, 0.9);
+      transform: rotate(-4deg);
+    }
+    .titulos { min-width: 0; }
+    .titulos h1 {
+      margin: 0;
+      font-size: clamp(26px, 7vw, 38px);
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      color: #5d4a70;
+    }
+    .titulos p {
+      margin: 6px 0 0;
+      color: var(--ink-soft);
+      font-size: clamp(14px, 3.7vw, 17px);
+    }
+
+    .barra {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 20px;
+    }
+    .estado {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.72);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.9), var(--shadow-soft);
+      color: var(--ink-soft);
+      font-size: clamp(12.5px, 3.4vw, 14px);
+      font-weight: 600;
+    }
+    .estado span:last-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .ponto {
+      flex: none;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--amber);
+      box-shadow: 0 0 0 4px rgba(244, 200, 106, 0.18);
+    }
+    .estado[data-tipo="ok"] .ponto { background: var(--green); box-shadow: 0 0 0 4px rgba(98, 185, 141, 0.18); }
+    .estado[data-tipo="aviso"] .ponto { background: var(--amber); box-shadow: 0 0 0 4px rgba(244, 200, 106, 0.18); }
+    .estado[data-tipo="erro"] .ponto { background: var(--red); box-shadow: 0 0 0 4px rgba(231, 125, 143, 0.18); }
+    .estado[data-tipo="offline"] .ponto { background: #a99eb5; box-shadow: 0 0 0 4px rgba(169, 158, 181, 0.18); }
+    .estado[data-tipo="carregando"] .ponto { animation: pulsar 1.1s ease-in-out infinite; }
+    @keyframes pulsar { 50% { transform: scale(0.72); opacity: 0.55; } }
+
+    .btn-icone {
+      flex: none;
+      width: 44px;
+      height: 44px;
+      border: 0;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.82);
+      color: var(--ink);
+      font-size: 23px;
+      line-height: 1;
+      cursor: pointer;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.9), var(--shadow-soft);
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .btn-icone:active { transform: scale(0.92); }
+    .btn-icone:disabled { opacity: 0.45; cursor: default; }
+
+    .grade {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+      gap: 16px;
+    }
+    .cartao {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      padding: 18px;
+      border-radius: var(--radius);
+      background: var(--card);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.92), var(--shadow);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    @media (hover: hover) {
+      .cartao:hover { transform: translateY(-3px); box-shadow: inset 0 0 0 1px #fff, 0 20px 48px rgba(146, 117, 170, 0.22); }
+    }
+    .cartao-topo {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .cartao-emoji {
+      width: 58px;
+      height: 58px;
+      display: grid;
+      place-items: center;
+      font-size: 32px;
+      border-radius: 20px;
+      background: linear-gradient(145deg, #fff, #ffeaf3 55%, #eee9ff);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.95), 0 6px 14px rgba(180, 148, 200, 0.16);
+    }
+    .selos { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+    .selo {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: #6f5f83;
+      background: #f1ecff;
+      box-shadow: inset 0 0 0 1px rgba(169, 154, 224, 0.25);
+    }
+    .selo.p2p { background: #e3f8ef; color: #3f826a; box-shadow: inset 0 0 0 1px rgba(111, 195, 165, 0.32); }
+    .cartao-titulo {
+      margin: 0 0 6px;
+      font-size: 20px;
+      line-height: 1.15;
+      color: #5d4a70;
+      overflow-wrap: anywhere;
+    }
+    .cartao-desc {
+      margin: 0 0 12px;
+      color: var(--ink-soft);
+      font-size: 14px;
+      line-height: 1.45;
+      overflow-wrap: anywhere;
+    }
+    .cartao-meta {
+      margin-top: auto;
+      padding-top: 4px;
+      color: #a294b1;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .botao-jogar {
+      margin-top: 14px;
+      width: 100%;
+      min-height: 48px;
+      border: 0;
+      border-radius: 16px;
+      background: linear-gradient(140deg, #f7a9c5, #d9b8ee 55%, #a9d9ef);
+      color: #4f3d61;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(226, 143, 178, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+      transition: transform 0.15s ease, filter 0.15s ease, opacity 0.15s ease;
+    }
+    .botao-jogar:hover { filter: brightness(1.03); }
+    .botao-jogar:active { transform: scale(0.97); }
+    .botao-jogar:disabled { opacity: 0.55; cursor: default; }
+
+    .vazio {
+      margin: 8px 0 0;
+      padding: 34px 22px;
+      text-align: center;
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.72);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.9), var(--shadow-soft);
+      color: var(--ink-soft);
+    }
+    .vazio p { margin: 0 0 14px; font-size: 15px; line-height: 1.5; }
+
+    .rodape {
+      margin-top: 28px;
+      text-align: center;
+      color: #a294b1;
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+    .rodape p { margin: 0 0 6px; }
+    .rodape .seguro { font-weight: 700; color: #8f7fa2; }
+    .ajuda {
+      margin: 14px auto 0;
+      max-width: 460px;
+      text-align: left;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.62);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.9);
+      padding: 10px 16px;
+    }
+    .ajuda summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: #7a698d;
+      padding: 4px 0;
+    }
+    .ajuda p { margin: 8px 0 4px; }
+    .ajuda strong { color: #6a587d; }
+
+    .dica-ios {
+      position: fixed;
+      left: max(14px, env(safe-area-inset-left));
+      right: max(14px, env(safe-area-inset-right));
+      bottom: max(14px, env(safe-area-inset-bottom));
+      z-index: 45;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.97);
+      box-shadow: 0 18px 50px rgba(120, 92, 150, 0.26);
+      font-size: 13.5px;
+      line-height: 1.4;
+    }
+    .dica-ios .texto { flex: 1; min-width: 0; }
+    .dica-ios .fechar {
+      flex: none;
+      border: 0;
+      border-radius: 999px;
+      padding: 9px 14px;
+      background: #efe9ff;
+      color: #5d4a70;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding:
+        max(10px, env(safe-area-inset-top))
+        max(10px, env(safe-area-inset-right))
+        max(10px, env(safe-area-inset-bottom))
+        max(10px, env(safe-area-inset-left));
+      background: linear-gradient(160deg, #fff3fa, #eef4ff 55%, #f0fff7);
+    }
+    .overlay-topo {
+      flex: none;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 48px;
+      padding: 0 2px;
+    }
+    .overlay-topo .titulo-jogo {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: clamp(15px, 4.2vw, 19px);
+      font-weight: 800;
+      color: #5d4a70;
+    }
+    .botao-voltar, .botao-recarregar {
+      flex: none;
+      min-height: 42px;
+      border: 0;
+      border-radius: 999px;
+      padding: 8px 15px;
+      background: rgba(255, 255, 255, 0.9);
+      color: #5d4a70;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: var(--shadow-soft);
+    }
+    .botao-recarregar { width: 42px; padding: 0; font-size: 20px; }
+    .quadro {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+      border-radius: 22px;
+      background: #fff;
+      box-shadow: 0 18px 55px rgba(120, 92, 150, 0.22);
+    }
+    .jogo-frame {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #fff;
+    }
+    .carregando-jogo {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-content: center;
+      justify-items: center;
+      gap: 14px;
+      padding: 24px;
+      text-align: center;
+      color: var(--ink-soft);
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .girador {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 4px solid #eadff7;
+      border-top-color: var(--lilac-deep);
+      animation: girar 0.9s linear infinite;
+    }
+    @keyframes girar { to { transform: rotate(360deg); } }
+    body.sem-rolagem { overflow: hidden; }
+
+    .aviso {
+      position: fixed;
+      left: 50%;
+      bottom: max(18px, env(safe-area-inset-bottom));
+      z-index: 80;
+      width: min(92vw, 470px);
+      transform: translate(-50%, 20px);
+      opacity: 0;
+      pointer-events: none;
+      padding: 14px 18px;
+      border-radius: 18px;
+      background: rgba(74, 54, 92, 0.94);
+      color: #fff;
+      font-size: 14px;
+      line-height: 1.4;
+      box-shadow: 0 16px 44px rgba(60, 40, 80, 0.3);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .aviso.visivel { opacity: 1; transform: translate(-50%, 0); }
+
+    .modal-fundo {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      display: grid;
+      place-items: center;
+      padding: max(18px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+      background: rgba(69, 51, 88, 0.46);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+    }
+    .modal {
+      width: min(100%, 430px);
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 24px;
+      border-radius: 26px;
+      background: #fffdfe;
+      box-shadow: 0 26px 70px rgba(55, 35, 75, 0.32);
+      text-align: center;
+    }
+    .modal-emoji { font-size: 40px; line-height: 1; margin-bottom: 10px; }
+    .modal h2 {
+      margin: 0 0 10px;
+      font-size: 22px;
+      color: #5d4a70;
+    }
+    .modal p {
+      margin: 0 0 12px;
+      color: var(--ink-soft);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .modal .lista {
+      margin: 0 0 18px;
+      padding: 12px 14px 12px 32px;
+      text-align: left;
+      border-radius: 16px;
+      background: #f6f9ff;
+      color: #746384;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .modal .lista li { margin: 4px 0; }
+    .modal-acoes { display: flex; gap: 10px; }
+    .btn-primario, .btn-secundario {
+      flex: 1;
+      min-height: 48px;
+      border: 0;
+      border-radius: 15px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-primario {
+      background: linear-gradient(140deg, #a9d9ef, #d9b8ee 55%, #f7a9c5);
+      color: #4f3d61;
+      box-shadow: 0 8px 20px rgba(217, 184, 238, 0.4);
+    }
+    .btn-secundario { background: #f0ebf7; color: #6a587d; }
+
+    @media (max-width: 420px) {
+      .app { padding-left: max(13px, env(safe-area-inset-left)); padding-right: max(13px, env(safe-area-inset-right)); }
+      .cartao { padding: 15px; border-radius: 22px; }
+      .cartao-emoji { width: 50px; height: 50px; font-size: 28px; border-radius: 17px; }
+      .overlay { padding-left: max(6px, env(safe-area-inset-left)); padding-right: max(6px, env(safe-area-inset-right)); }
+      .quadro { border-radius: 16px; }
+      .modal-acoes { flex-direction: column-reverse; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="pular" href="#catalogo">Ir para o catálogo de jogos</a>
+
+  <main class="app">
+    <header class="topo">
+      <div class="marca" aria-hidden="true">🎮</div>
+      <div class="titulos">
+        <h1>Meus Jogos</h1>
+        <p>Escolha um jogo e divirta-se.</p>
+      </div>
+    </header>
+
+    <section class="barra" aria-live="polite">
+      <div class="estado" id="estado" data-tipo="carregando">
+        <span class="ponto" aria-hidden="true"></span>
+        <span id="estadoTexto">Verificando catálogo…</span>
+      </div>
+      <button class="btn-icone" id="atualizar" type="button" title="Atualizar catálogo" aria-label="Atualizar catálogo">↻</button>
+    </section>
+
+    <section id="catalogo" aria-label="Jogos">
+      <div class="grade" id="grade"></div>
+      <div class="vazio" id="vazio" hidden>
+        <p id="vazioTexto"></p>
+        <button class="btn-primario" id="tentarNovo" type="button" hidden>Tentar de novo</button>
+      </div>
+    </section>
+
+    <footer class="rodape">
+      <p>Depois da primeira visita, os jogos ficam salvos no aparelho e funcionam sem internet.</p>
+      <p class="seguro">Conteúdo verificado por assinatura digital.</p>
+      <details class="ajuda">
+        <summary>Como instalar no celular</summary>
+        <p><strong>iPhone:</strong> abra no Safari, toque em Compartilhar e escolha “Adicionar à Tela de Início”.</p>
+        <p><strong>Android:</strong> abra no Chrome, toque no menu ⋮ e escolha “Instalar app” ou “Adicionar à tela inicial”.</p>
+      </details>
+    </footer>
+  </main>
+
+  <div class="dica-ios" id="dicaIos" hidden>
+    <div class="texto" id="dicaIosTexto"></div>
+    <button class="fechar" id="dicaIosFechar" type="button">Entendi</button>
+  </div>
+
+  <div class="overlay" id="overlay" hidden>
+    <div class="overlay-topo">
+      <button class="botao-voltar" id="voltar" type="button">‹ Voltar</button>
+      <span class="titulo-jogo" id="tituloJogo"></span>
+      <span class="selo p2p" id="seloP2P" hidden>P2P</span>
+      <button class="botao-recarregar" id="recarregar" type="button" title="Recarregar jogo" aria-label="Recarregar jogo">↻</button>
+    </div>
+    <div class="quadro" id="quadro">
+      <div class="carregando-jogo" id="carregandoJogo">
+        <div class="girador" aria-hidden="true"></div>
+        <div id="carregandoTexto">Verificando o jogo…</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-fundo" id="modalP2P" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalP2PTitulo" aria-describedby="modalP2PTexto">
+      <div class="modal-emoji" aria-hidden="true">🌐</div>
+      <h2 id="modalP2PTitulo">Jogar em grupo?</h2>
+      <p id="modalP2PTexto"></p>
+      <ul class="lista">
+        <li>O jogo vai usar a internet para conectar os jogadores diretamente.</li>
+        <li>Seu endereço IP pode aparecer para as outras pessoas da sala.</li>
+        <li>Só entre em salas de pessoas que você conhece e confia.</li>
+      </ul>
+      <p>Você verá este aviso uma vez por sessão.</p>
+      <div class="modal-acoes">
+        <button class="btn-secundario" id="p2pCancelar" type="button">Cancelar</button>
+        <button class="btn-primario" id="p2pPermitir" type="button">Permitir e abrir</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
+
+  <script>
+    'use strict';
+
+    /* PUBLIC_KEY_START */
+    const PUBLIC_KEY_JWK = {"kty":"EC","crv":"P-256","x":"11Iv7HI-CyLR5cUncfrpjVq69LjwfzkNn7unA6PKl0M","y":"68pbyaHcxu2cI-cMOnjuVLYaSWEn3VnMtxI-SI9DPCI"};
+    /* PUBLIC_KEY_END */
+
+    /* P2P_HASH_START */
+    const P2P_RUNTIME_SHA256 = '2455b404f04c2c4546bf445ee9f8cc22e192fa4a25ae7564c5f9ca67be48a9b2';
+    /* P2P_HASH_END */
+
+    const ID_RE = /^[a-z0-9](?:[a-z0-9-]{0,38}[a-z0-9])?$/;
+    const SHA_RE = /^[0-9a-f]{64}$/;
+    const VERSAO_RE = /^\d+\.\d+\.\d+$/;
+    const CONTROLE_RE = /[\u0000-\u001F\u007F\u202A-\u202E\u2066-\u2069]/;
+    const MAX_CATALOGO_BYTES = 512 * 1024;
+    const MAX_JOGO_BYTES = 2 * 1024 * 1024;
+    const MAX_RUNTIME_BYTES = 512 * 1024;
+    const MAX_JOGOS = 200;
+    const CAPACIDADES = new Set(['p2p']);
+    const CHAVES_CATALOGO = new Set(['schema', 'catalogVersion', 'generatedAt', 'games']);
+    const CHAVES_JOGO = new Set(['id', 'title', 'description', 'emoji', 'version', 'bytes', 'sha256', 'capabilities', 'players']);
+    const ORIGENS_CDN = new Set(['https://cdn.jsdelivr.net', 'https://raw.githubusercontent.com']);
+    const ORIGEM_P2P = 'wss://0.peerjs.com';
+    const TIMEOUT_REDE = 14000;
+
+    const CSP_JOGO_ESTRITO = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; media-src data:; font-src data:; connect-src 'none'; frame-src 'none'; child-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'none'";
+    const CSP_JOGO_P2P = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; media-src data:; font-src data:; connect-src wss://0.peerjs.com; frame-src 'none'; child-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'none'";
+
+    const estado = {
+      catalogo: null,
+      versao: 0,
+      porId: new Map(),
+      bases: [],
+      p2pConsentido: false,
+      abrindo: false,
+      jogoAtivo: null,
+      ultimoFoco: null,
+      carregandoCatalogo: false,
+      avisoTimer: 0
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    const el = {
+      estado: $('estado'),
+      estadoTexto: $('estadoTexto'),
+      atualizar: $('atualizar'),
+      grade: $('grade'),
+      vazio: $('vazio'),
+      vazioTexto: $('vazioTexto'),
+      tentarNovo: $('tentarNovo'),
+      dicaIos: $('dicaIos'),
+      dicaIosTexto: $('dicaIosTexto'),
+      dicaIosFechar: $('dicaIosFechar'),
+      overlay: $('overlay'),
+      tituloJogo: $('tituloJogo'),
+      seloP2P: $('seloP2P'),
+      voltar: $('voltar'),
+      recarregar: $('recarregar'),
+      quadro: $('quadro'),
+      carregandoJogo: $('carregandoJogo'),
+      carregandoTexto: $('carregandoTexto'),
+      modalP2P: $('modalP2P'),
+      modalP2PTexto: $('modalP2PTexto'),
+      p2pCancelar: $('p2pCancelar'),
+      p2pPermitir: $('p2pPermitir'),
+      aviso: $('aviso')
+    };
+
+    function erro(codigo, mensagem) {
+      const e = new Error(mensagem);
+      e.codigo = codigo;
+      return e;
+    }
+
+    function setStatus(tipo, texto) {
+      el.estado.dataset.tipo = tipo;
+      el.estadoTexto.textContent = texto;
+    }
+
+    function avisar(texto) {
+      el.aviso.textContent = texto;
+      el.aviso.classList.add('visivel');
+      clearTimeout(estado.avisoTimer);
+      estado.avisoTimer = setTimeout(() => el.aviso.classList.remove('visivel'), 6200);
+    }
+
+    function baseMesmaOrigem() {
+      return new URL('./', location.href).href;
+    }
+
+    function basesFallback() {
+      const h = location.hostname;
+      const m = /^([a-z0-9-]+)\.github\.io$/i.exec(h);
+      if (!m) return [];
+      const partes = location.pathname.split('/').filter(Boolean);
+      const repo = partes.length ? partes[0] : (m[1] + '.github.io');
+      if (!/^[A-Za-z0-9._-]{1,100}$/.test(repo)) return [];
+      const usuario = m[1];
+      return [
+        'https://cdn.jsdelivr.net/gh/' + usuario + '/' + repo + '@main/',
+        'https://raw.githubusercontent.com/' + usuario + '/' + repo + '/main/',
+        'https://cdn.jsdelivr.net/gh/' + usuario + '/' + repo + '@master/',
+        'https://raw.githubusercontent.com/' + usuario + '/' + repo + '/master/'
+      ];
+    }
+
+    function calcularBases() {
+      const bases = [baseMesmaOrigem()];
+      for (const b of basesFallback()) if (!bases.includes(b)) bases.push(b);
+      estado.bases = bases;
+    }
+
+    function urlDoJogo(base, id) {
+      if (!ID_RE.test(id)) throw erro('id-invalido', 'Identificador de jogo inválido.');
+      const url = new URL('jogos/' + id + '.html', base);
+      const esperado = '/jogos/' + id + '.html';
+      if (!url.pathname.endsWith(esperado)) throw erro('url-invalida', 'Caminho de jogo inválido.');
+      const mesma = url.origin === location.origin;
+      const cdn = ORIGENS_CDN.has(url.origin);
+      if (!mesma && !cdn) throw erro('url-invalida', 'Origem de jogo não permitida.');
+      if (!mesma && url.protocol !== 'https:') throw erro('url-invalida', 'O jogo precisa usar HTTPS.');
+      return url.href;
+    }
+
+    function b64ParaBytes(valor) {
+      if (typeof valor !== 'string') throw erro('assinatura', 'Assinatura inválida.');
+      const limpo = valor.replace(/\s+/g, '');
+      if (limpo.length < 4 || limpo.length > 400 || !/^[A-Za-z0-9+/]+={0,2}$/.test(limpo)) {
+        throw erro('assinatura', 'Assinatura inválida.');
+      }
+      const bin = atob(limpo);
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+
+    let chavePromise = null;
+    function chavePublica() {
+      if (!chavePromise) {
+        chavePromise = crypto.subtle.importKey(
+          'jwk',
+          PUBLIC_KEY_JWK,
+          { name: 'ECDSA', namedCurve: 'P-256' },
+          false,
+          ['verify']
+        );
+      }
+      return chavePromise;
+    }
+
+    async function verificarAssinatura(bytes, sig) {
+      if (!sig || typeof sig !== 'object' || sig.alg !== 'ES256' || typeof sig.sig !== 'string') return false;
+      const assinatura = b64ParaBytes(sig.sig);
+      if (assinatura.length !== 64) return false;
+      try {
+        const chave = await chavePublica();
+        return await crypto.subtle.verify(
+          { name: 'ECDSA', hash: 'SHA-256' },
+          chave,
+          assinatura,
+          bytes
+        );
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function decodificar(bytes) {
+      try {
+        return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+      } catch (e) {
+        throw erro('utf8', 'O arquivo não está em UTF-8 válido.');
+      }
+    }
+
+    async function hashHex(bytes) {
+      const buffer = bytes instanceof ArrayBuffer
+        ? bytes
+        : bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+      const digest = await crypto.subtle.digest('SHA-256', buffer);
+      const arr = new Uint8Array(digest);
+      let out = '';
+      for (let i = 0; i < arr.length; i++) out += arr[i].toString(16).padStart(2, '0');
+      return out;
+    }
+
+    async function buscar(url, maxBytes) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), TIMEOUT_REDE);
+      try {
+        const resp = await fetch(url, {
+          cache: 'no-store',
+          credentials: 'omit',
+          redirect: 'error',
+          referrerPolicy: 'no-referrer',
+          signal: ctrl.signal
+        });
+        if (!resp.ok) throw erro('http', 'HTTP ' + resp.status);
+        const tamanho = Number(resp.headers.get('content-length') || '0');
+        if (tamanho > maxBytes) throw erro('grande', 'Arquivo grande demais.');
+        const buf = await resp.arrayBuffer();
+        if (buf.byteLength > maxBytes) throw erro('grande', 'Arquivo grande demais.');
+        if (buf.byteLength < 1) throw erro('vazio', 'Arquivo vazio.');
+        return buf;
+      } catch (e) {
+        if (e && e.name === 'AbortError') throw erro('tempo', 'A conexão demorou demais.');
+        throw e;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function buscarCatalogo(base) {
+      const catUrl = new URL('catalogo.json', base).href;
+      const sigUrl = new URL('catalogo.sig', base).href;
+      const [catResp, sigResp] = await Promise.all([
+        buscar(catUrl, MAX_CATALOGO_BYTES),
+        buscar(sigUrl, 8192)
+      ]);
+      let sig;
+      try {
+        sig = JSON.parse(decodificar(sigResp));
+      } catch (e) {
+        throw erro('assinatura', 'Assinatura ilegível.');
+      }
+      if (!sig || sig.alg !== 'ES256' || typeof sig.sig !== 'string') {
+        throw erro('assinatura', 'Formato de assinatura inesperado.');
+      }
+      return { bytes: catResp, sig };
+    }
+
+    function textoCurto(valor, max, campo, obrigatorio) {
+      if (typeof valor !== 'string') throw erro('catalogo', campo + ' inválido.');
+      const t = valor.trim();
+      if (obrigatorio && t.length < 1) throw erro('catalogo', campo + ' vazio.');
+      if (t.length > max) throw erro('catalogo', campo + ' longo demais.');
+      if (CONTROLE_RE.test(t)) throw erro('catalogo', campo + ' contém caracteres inválidos.');
+      return t;
+    }
+
+    function validarCatalogo(obj) {
+      if (!obj || typeof obj !== 'object' || Array.isArray(obj)) throw erro('catalogo', 'Catálogo inválido.');
+      for (const k of Object.keys(obj)) if (!CHAVES_CATALOGO.has(k)) throw erro('catalogo', 'Campo inesperado no catálogo.');
+      if (obj.schema !== 1) throw erro('catalogo', 'Versão de esquema desconhecida.');
+      if (!Number.isInteger(obj.catalogVersion) || obj.catalogVersion < 1 || obj.catalogVersion > 1000000000) {
+        throw erro('catalogo', 'Versão de catálogo inválida.');
+      }
+      if (obj.generatedAt !== undefined) {
+        if (typeof obj.generatedAt !== 'string' || obj.generatedAt.length > 40 || Number.isNaN(Date.parse(obj.generatedAt))) {
+          throw erro('catalogo', 'Data de geração inválida.');
+        }
+      }
+      if (!Array.isArray(obj.games) || obj.games.length > MAX_JOGOS) throw erro('catalogo', 'Lista de jogos inválida.');
+
+      const ids = new Set();
+      const games = [];
+      for (const g of obj.games) {
+        if (!g || typeof g !== 'object' || Array.isArray(g)) throw erro('catalogo', 'Jogo inválido.');
+        for (const k of Object.keys(g)) if (!CHAVES_JOGO.has(k)) throw erro('catalogo', 'Campo inesperado em um jogo.');
+
+        const id = String(g.id || '');
+        if (!ID_RE.test(id)) throw erro('catalogo', 'Identificador de jogo inválido.');
+        if (ids.has(id)) throw erro('catalogo', 'Jogo repetido no catálogo.');
+        ids.add(id);
+
+        const title = textoCurto(g.title, 80, 'Título', true);
+        const description = textoCurto(g.description, 200, 'Descrição', false);
+        const emoji = textoCurto(g.emoji, 8, 'Emoji', false);
+        const version = String(g.version || '');
+        if (!VERSAO_RE.test(version)) throw erro('catalogo', 'Versão de jogo inválida.');
+        if (!Number.isInteger(g.bytes) || g.bytes < 1 || g.bytes > MAX_JOGO_BYTES) throw erro('catalogo', 'Tamanho de jogo inválido.');
+        if (typeof g.sha256 !== 'string' || !SHA_RE.test(g.sha256)) throw erro('catalogo', 'Hash de jogo inválido.');
+
+        let capabilities = [];
+        if (g.capabilities !== undefined) {
+          if (!Array.isArray(g.capabilities) || g.capabilities.length > 8) throw erro('catalogo', 'Capacidades inválidas.');
+          for (const c of g.capabilities) {
+            if (typeof c !== 'string' || !CAPACIDADES.has(c) || capabilities.includes(c)) {
+              throw erro('catalogo', 'Capacidade desconhecida ou repetida.');
+            }
+            capabilities.push(c);
+          }
+        }
+
+        let players = null;
+        if (g.players !== undefined) {
+          if (!capabilities.includes('p2p')) throw erro('catalogo', 'Jogadores só podem ser definidos em jogos P2P.');
+          if (!g.players || typeof g.players !== 'object' || Array.isArray(g.players)) throw erro('catalogo', 'Jogadores inválidos.');
+          for (const k of Object.keys(g.players)) if (k !== 'min' && k !== 'max') throw erro('catalogo', 'Campo de jogadores inesperado.');
+          const min = g.players.min;
+          const max = g.players.max;
+          if (!Number.isInteger(min) || !Number.isInteger(max) || min < 2 || max > 8 || min > max) {
+            throw erro('catalogo', 'Quantidade de jogadores inválida.');
+          }
+          players = { min, max };
+        }
+
+        games.push({
+          id, title, description, emoji, version,
+          bytes: g.bytes,
+          sha256: g.sha256.toLowerCase(),
+          capabilities,
+          players
+        });
+      }
+
+      return {
+        schema: 1,
+        catalogVersion: obj.catalogVersion,
+        generatedAt: obj.generatedAt,
+        games
+      };
+    }
+
+    async function idbAbrir() {
+      if (!('indexedDB' in window)) throw erro('idb', 'Armazenamento indisponível.');
+      return await new Promise((resolve, reject) => {
+        const req = indexedDB.open('catalogo-jogos', 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains('catalogo')) db.createObjectStore('catalogo');
+          if (!db.objectStoreNames.contains('jogos')) db.createObjectStore('jogos', { keyPath: 'id' });
+          if (!db.objectStoreNames.contains('runtime')) db.createObjectStore('runtime');
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+        req.onblocked = () => reject(erro('idb', 'Armazenamento bloqueado.'));
+      });
+    }
+
+    let dbPromise = null;
+    function banco() {
+      if (!dbPromise) dbPromise = idbAbrir().catch((e) => { dbPromise = null; throw e; });
+      return dbPromise;
+    }
+
+    async function idbGet(store, chave) {
+      const db = await banco();
+      return await new Promise((resolve, reject) => {
+        const tx = db.transaction(store, 'readonly');
+        const req = tx.objectStore(store).get(chave);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function idbPut(store, valor, chave) {
+      const db = await banco();
+      return await new Promise((resolve, reject) => {
+        const tx = db.transaction(store, 'readwrite');
+        const os = tx.objectStore(store);
+        if (chave === undefined) os.put(valor); else os.put(valor, chave);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+        tx.onabort = () => reject(tx.error || erro('idb', 'Gravação cancelada.'));
+      });
+    }
+
+    async function idbDel(store, chave) {
+      try {
+        const db = await banco();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(store, 'readwrite');
+          tx.objectStore(store).delete(chave);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch (e) { /* sem cache não é fatal */ }
+    }
+
+    async function carregarCatalogoCache() {
+      try {
+        const item = await idbGet('catalogo', 'atual');
+        if (!item || !(item.bytes instanceof ArrayBuffer)) return null;
+        if (!(await verificarAssinatura(item.bytes, item.sig))) {
+          await idbDel('catalogo', 'atual');
+          return null;
+        }
+        const cat = validarCatalogo(JSON.parse(decodificar(item.bytes)));
+        if (item.version !== cat.catalogVersion) {
+          await idbDel('catalogo', 'atual');
+          return null;
+        }
+        return cat;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function salvarCatalogoCache(bytes, sig, cat) {
+      try {
+        await idbPut('catalogo', {
+          bytes,
+          sig,
+          version: cat.catalogVersion,
+          savedAt: Date.now()
+        }, 'atual');
+      } catch (e) { /* online continua funcionando */ }
+    }
+
+    function aplicarCatalogo(cat) {
+      estado.catalogo = cat;
+      estado.versao = cat.catalogVersion;
+      estado.porId = new Map();
+      for (const g of cat.games) estado.porId.set(g.id, g);
+      renderizar();
+    }
+
+    function tamanhoLegivel(bytes) {
+      if (bytes < 1024) return bytes + ' B';
+      return Math.max(1, Math.round(bytes / 1024)) + ' KB';
+    }
+
+    function jogadoresLegivel(g) {
+      if (!g.capabilities.includes('p2p')) return null;
+      const p = g.players || { min: 2, max: 8 };
+      return p.min === p.max ? (p.min + ' jogadores') : (p.min + '–' + p.max + ' jogadores');
+    }
+
+    function renderizar() {
+      el.grade.replaceChildren();
+      const cat = estado.catalogo;
+      if (!cat || !cat.games.length) {
+        el.vazio.hidden = false;
+        el.vazioTexto.textContent = cat ? 'Ainda não há jogos no catálogo.' : 'O catálogo ainda não foi carregado.';
+        el.tentarNovo.hidden = !!cat;
+        return;
+      }
+      el.vazio.hidden = true;
+      const frag = document.createDocumentFragment();
+
+      for (const g of cat.games) {
+        const card = document.createElement('article');
+        card.className = 'cartao';
+        card.dataset.id = g.id;
+
+        const topo = document.createElement('div');
+        topo.className = 'cartao-topo';
+
+        const emoji = document.createElement('div');
+        emoji.className = 'cartao-emoji';
+        emoji.setAttribute('aria-hidden', 'true');
+        emoji.textContent = g.emoji || '🎮';
+
+        const selos = document.createElement('div');
+        selos.className = 'selos';
+        if (g.capabilities.includes('p2p')) {
+          const selo = document.createElement('span');
+          selo.className = 'selo p2p';
+          selo.textContent = 'P2P';
+          selos.append(selo);
+        }
+
+        topo.append(emoji, selos);
+
+        const titulo = document.createElement('h2');
+        titulo.className = 'cartao-titulo';
+        titulo.textContent = g.title;
+
+        const desc = document.createElement('p');
+        desc.className = 'cartao-desc';
+        desc.textContent = g.description || 'Um jogo para se divertir.';
+
+        const meta = document.createElement('div');
+        meta.className = 'cartao-meta';
+        const partes = ['v' + g.version, tamanhoLegivel(g.bytes)];
+        const jogadores = jogadoresLegivel(g);
+        if (jogadores) partes.push(jogadores);
+        meta.textContent = partes.join(' · ');
+
+        const botao = document.createElement('button');
+        botao.type = 'button';
+        botao.className = 'botao-jogar';
+        botao.textContent = 'Jogar';
+        botao.addEventListener('click', () => pedirJogo(g.id, botao));
+
+        card.append(topo, titulo, desc, meta, botao);
+        frag.append(card);
+      }
+
+      el.grade.append(frag);
+      if (estado.abrindo) desabilitarBotoes(true);
+    }
+
+    function desabilitarBotoes(desabilitar) {
+      for (const b of el.grade.querySelectorAll('button.botao-jogar')) b.disabled = !!desabilitar;
+    }
+
+    async function atualizarCatalogo(opcoes) {
+      const cfg = opcoes || {};
+      if (estado.carregandoCatalogo) return;
+      estado.carregandoCatalogo = true;
+      el.atualizar.disabled = true;
+      if (!cfg.silencioso) setStatus('carregando', 'Verificando catálogo…');
+
+      let ultimoErro = null;
+      let encontrado = false;
+
+      for (const base of estado.bases) {
+        try {
+          const pacote = await buscarCatalogo(base);
+          if (!(await verificarAssinatura(pacote.bytes, pacote.sig))) {
+            throw erro('assinatura', 'A assinatura do catálogo não confere.');
+          }
+          let obj;
+          try {
+            obj = JSON.parse(decodificar(pacote.bytes));
+          } catch (e) {
+            throw erro('catalogo', 'O catálogo não é um JSON válido.');
+          }
+          const cat = validarCatalogo(obj);
+          if (cat.catalogVersion < estado.versao) {
+            throw erro('rollback', 'O catálogo recebido é mais antigo que o salvo.');
+          }
+          const mudou = !estado.catalogo || cat.catalogVersion !== estado.versao;
+          if (mudou || !cfg.silencioso) await salvarCatalogoCache(pacote.bytes, pacote.sig, cat);
+          if (mudou) aplicarCatalogo(cat);
+          setStatus('ok', 'Catálogo v' + cat.catalogVersion + ' · verificado');
+          encontrado = true;
+          break;
+        } catch (e) {
+          ultimoErro = e;
+        }
+      }
+
+      estado.carregandoCatalogo = false;
+      el.atualizar.disabled = false;
+
+      if (encontrado) {
+        if (temP2P(estado.catalogo)) preaquecerRuntime();
+        preaquecerJogos();
+        return;
+      }
+
+      if (estado.catalogo) {
+        setStatus('aviso', 'Sem atualização · usando catálogo salvo');
+        if (cfg.manual) avisar('Não foi possível atualizar agora. O catálogo salvo continua disponível.');
+      } else {
+        setStatus('erro', 'Catálogo indisponível');
+        el.vazio.hidden = false;
+        el.vazioTexto.textContent = 'Não foi possível carregar o catálogo. Confira a internet e tente de novo.';
+        el.tentarNovo.hidden = false;
+        if (ultimoErro) console.warn('Catálogo:', ultimoErro.message);
+      }
+    }
+
+    function temP2P(cat) {
+      return !!(cat && cat.games.some((g) => g.capabilities.includes('p2p')));
+    }
+
+    async function obterRuntime() {
+      if (P2P_RUNTIME_SHA256 === 'PREENCHER' || !SHA_RE.test(P2P_RUNTIME_SHA256)) {
+        throw erro('runtime', 'O módulo de conexão P2P não está configurado nesta versão.');
+      }
+
+      try {
+        const item = await idbGet('runtime', 'p2p');
+        if (item && item.hash === P2P_RUNTIME_SHA256 && item.bytes instanceof ArrayBuffer) {
+          if (await hashHex(item.bytes) === P2P_RUNTIME_SHA256) return decodificar(item.bytes);
+        }
+      } catch (e) { /* tenta a rede */ }
+
+      let ultimo = null;
+      for (const base of estado.bases) {
+        try {
+          const url = new URL('p2p/runtime.js', base).href;
+          const bytes = await buscar(url, MAX_RUNTIME_BYTES);
+          if (await hashHex(bytes) !== P2P_RUNTIME_SHA256) {
+            throw erro('runtime', 'O módulo P2P não passou na verificação.');
+          }
+          try { await idbPut('runtime', { id: 'p2p', hash: P2P_RUNTIME_SHA256, bytes }, 'p2p'); } catch (e) {}
+          return decodificar(bytes);
+        } catch (e) {
+          ultimo = e;
+        }
+      }
+      throw erro('runtime', 'Não foi possível carregar o módulo P2P.' + (ultimo ? ' ' + ultimo.message : ''));
+    }
+
+    let runtimeAquecendo = false;
+    async function preaquecerRuntime() {
+      if (runtimeAquecendo || P2P_RUNTIME_SHA256 === 'PREENCHER') return;
+      runtimeAquecendo = true;
+      try { await obterRuntime(); } catch (e) { /* silencioso */ }
+      runtimeAquecendo = false;
+    }
+
+    // Baixa e verifica os jogos em segundo plano para que todos fiquem
+    // disponíveis offline depois da primeira visita. Falhas são silenciosas:
+    // o jogo ainda pode ser aberto (e verificado) na hora.
+    let jogosAquecendo = false;
+    function preaquecerJogos() {
+      if (jogosAquecendo || !estado.catalogo || !estado.catalogo.games.length) return;
+      if (navigator.onLine === false) return;
+      jogosAquecendo = true;
+
+      const fila = estado.catalogo.games.slice();
+      const trabalhadores = [];
+      const total = Math.min(2, fila.length);
+
+      for (let i = 0; i < total; i++) {
+        trabalhadores.push((async () => {
+          while (fila.length) {
+            const meta = fila.shift();
+            try { await obterJogo(meta); } catch (e) { /* silencioso */ }
+          }
+        })());
+      }
+
+      Promise.all(trabalhadores).finally(() => { jogosAquecendo = false; });
+    }
+
+    async function obterJogo(meta) {
+      if (!ID_RE.test(meta.id)) throw erro('id-invalido', 'Jogo inválido.');
+
+      try {
+        const item = await idbGet('jogos', meta.id);
+        if (item && item.sha256 === meta.sha256 && item.bytes instanceof ArrayBuffer && item.bytes.byteLength === meta.bytes) {
+          if (await hashHex(item.bytes) === meta.sha256) return item.bytes;
+        }
+        if (item) await idbDel('jogos', meta.id);
+      } catch (e) { /* segue para a rede */ }
+
+      let ultimo = null;
+      let hashRuim = false;
+
+      for (const base of estado.bases) {
+        try {
+          const url = urlDoJogo(base, meta.id);
+          const bytes = await buscar(url, MAX_JOGO_BYTES);
+          if (bytes.byteLength !== meta.bytes) {
+            hashRuim = true;
+            throw erro('tamanho', 'Tamanho diferente do catálogo.');
+          }
+          const hash = await hashHex(bytes);
+          if (hash !== meta.sha256) {
+            hashRuim = true;
+            throw erro('hash', 'Hash diferente do catálogo.');
+          }
+          try {
+            await idbPut('jogos', {
+              id: meta.id,
+              sha256: meta.sha256,
+              version: meta.version,
+              bytes
+            });
+          } catch (e) { /* joga sem cache */ }
+          return bytes;
+        } catch (e) {
+          ultimo = e;
+        }
+      }
+
+      if (hashRuim) throw erro('integridade', 'O jogo não passou na verificação de segurança e não foi aberto.');
+      throw erro('rede', 'Não foi possível baixar o jogo.' + (ultimo ? ' ' + ultimo.message : ''));
+    }
+
+    function fonteShim(p2p) {
+      const janela = [
+        'fetch', 'XMLHttpRequest', 'EventSource', 'WebTransport', 'Worker', 'SharedWorker',
+        'Notification', 'PaymentRequest', 'open', 'indexedDB', 'caches', 'localStorage', 'sessionStorage'
+      ];
+      if (!p2p) {
+        janela.push('WebSocket', 'RTCPeerConnection', 'webkitRTCPeerConnection', 'RTCSessionDescription', 'RTCIceCandidate', 'RTCDataChannel');
+      }
+      const nav = ['mediaDevices', 'getUserMedia', 'webkitGetUserMedia', 'geolocation', 'bluetooth', 'usb', 'serial', 'hid', 'credentials', 'serviceWorker'];
+      if (!p2p) nav.push('clipboard');
+
+      return "(function(){'use strict';" +
+        "var J=" + JSON.stringify(janela) + ";" +
+        "var N=" + JSON.stringify(nav) + ";" +
+        "function b(o,n){if(!o)return;var d;try{d=Object.getOwnPropertyDescriptor(o,n)}catch(e){return}if(!d)return;try{Object.defineProperty(o,n,{value:undefined,writable:false,enumerable:false,configurable:false})}catch(e){try{delete o[n]}catch(e2){}}}" +
+        "function cadeia(o,n){var c=0;while(o&&c<6&&o!==Object.prototype&&o!==Function.prototype){b(o,n);o=Object.getPrototypeOf(o);c++}}" +
+        "for(var i=0;i<J.length;i++)cadeia(window,J[i]);" +
+        "for(var j=0;j<N.length;j++)cadeia(navigator,N[j]);" +
+        "cadeia(navigator,'sendBeacon');" +
+        "try{Object.defineProperty(document,'cookie',{get:function(){return ''},set:function(){},configurable:false})}catch(e){}" +
+        (p2p ? "try{if(navigator.clipboard)Object.defineProperty(navigator.clipboard,'readText',{value:undefined,writable:false,configurable:false})}catch(e){}" : "") +
+        "})();";
+    }
+
+    function escaparFonte(src) {
+      return String(src).replace(/<\/script/gi, '<\\/script');
+    }
+
+    function montarDocumentoJogo(html, p2p, runtimeFonte) {
+      const m = /<head\b[^>]*>/i.exec(html);
+      if (!m) throw erro('jogo', 'O jogo não tem <head>.');
+      const pos = m.index + m[0].length;
+      let injetado = '<meta http-equiv="Content-Security-Policy" content="' +
+        (p2p ? CSP_JOGO_P2P : CSP_JOGO_ESTRITO) + '">';
+      injetado += '<script>' + fonteShim(p2p) + '</' + 'script>';
+      if (p2p) injetado += '<script>' + escaparFonte(runtimeFonte) + '</' + 'script>';
+      return html.slice(0, pos) + injetado + html.slice(pos);
+    }
+
+    function pedirJogo(id, botao) {
+      const meta = estado.porId.get(id);
+      if (!meta) return;
+      if (meta.capabilities.includes('p2p') && !estado.p2pConsentido) {
+        pedirConsentimento(meta, botao);
+        return;
+      }
+      abrirJogo(meta, botao);
+    }
+
+    function pedirConsentimento(meta, botao) {
+      estado.ultimoFoco = botao || document.activeElement;
+      el.modalP2PTexto.textContent = '“' + meta.title + '” é um jogo de várias pessoas e pode se conectar diretamente a outros jogadores.';
+      el.modalP2P.hidden = false;
+      document.body.classList.add('sem-rolagem');
+      el.p2pCancelar.focus();
+
+      const limpar = () => {
+        el.modalP2P.hidden = true;
+        document.body.classList.remove('sem-rolagem');
+        el.p2pPermitir.removeEventListener('click', permitir);
+        el.p2pCancelar.removeEventListener('click', cancelar);
+        document.removeEventListener('keydown', tecla);
+      };
+      const permitir = () => {
+        limpar();
+        estado.p2pConsentido = true;
+        abrirJogo(meta, botao);
+      };
+      const cancelar = () => {
+        limpar();
+        if (estado.ultimoFoco && estado.ultimoFoco.focus) estado.ultimoFoco.focus();
+      };
+      const tecla = (ev) => {
+        if (ev.key === 'Escape') cancelar();
+      };
+
+      el.p2pPermitir.addEventListener('click', permitir);
+      el.p2pCancelar.addEventListener('click', cancelar);
+      document.addEventListener('keydown', tecla);
+    }
+
+    function mostrarOverlay(meta) {
+      estado.jogoAtivo = meta;
+      el.tituloJogo.textContent = meta.title;
+      el.seloP2P.hidden = !meta.capabilities.includes('p2p');
+      el.carregandoTexto.textContent = 'Verificando o jogo…';
+      el.carregandoJogo.hidden = false;
+      for (const f of el.quadro.querySelectorAll('iframe')) f.remove();
+      el.overlay.hidden = false;
+      document.body.classList.add('sem-rolagem');
+      el.voltar.focus();
+    }
+
+    function exibirJogo(meta, documento) {
+      if (estado.jogoAtivo !== meta) return;
+      const frame = document.createElement('iframe');
+      frame.className = 'jogo-frame';
+      frame.title = meta.title;
+      frame.setAttribute('sandbox', 'allow-scripts');
+      frame.setAttribute('referrerpolicy', 'no-referrer');
+      if (meta.capabilities.includes('p2p')) frame.setAttribute('allow', 'clipboard-write');
+
+      let cargas = 0;
+      frame.addEventListener('load', () => {
+        cargas += 1;
+        if (cargas > 1 && estado.jogoAtivo === meta) {
+          fecharJogo();
+          avisar('Segurança: o jogo tentou sair da área segura e foi fechado.');
+        }
+      });
+
+      frame.srcdoc = documento;
+      el.carregandoJogo.hidden = true;
+      el.quadro.append(frame);
+    }
+
+    function fecharJogo() {
+      for (const f of el.quadro.querySelectorAll('iframe')) f.remove();
+      el.overlay.hidden = true;
+      el.carregandoJogo.hidden = false;
+      estado.jogoAtivo = null;
+      document.body.classList.remove('sem-rolagem');
+      if (estado.ultimoFoco && estado.ultimoFoco.focus) estado.ultimoFoco.focus();
+    }
+
+    async function abrirJogo(meta, botao) {
+      if (estado.abrindo) return;
+      estado.abrindo = true;
+      estado.ultimoFoco = botao || document.activeElement;
+      desabilitarBotoes(true);
+      mostrarOverlay(meta);
+
+      try {
+        const bytes = await obterJogo(meta);
+        const html = decodificar(bytes);
+        let runtime = '';
+        if (meta.capabilities.includes('p2p')) {
+          el.carregandoTexto.textContent = 'Preparando conexão segura…';
+          runtime = await obterRuntime();
+        }
+        const documento = montarDocumentoJogo(html, meta.capabilities.includes('p2p'), runtime);
+        exibirJogo(meta, documento);
+      } catch (e) {
+        fecharJogo();
+        if (e && e.codigo === 'integridade') {
+          avisar('O jogo não passou na verificação de segurança e não foi aberto.');
+        } else {
+          avisar(e && e.message ? e.message : 'Não foi possível abrir o jogo.');
+        }
+      } finally {
+        estado.abrindo = false;
+        desabilitarBotoes(false);
+      }
+    }
+
+    function recarregarJogo() {
+      const meta = estado.jogoAtivo;
+      if (!meta) return;
+      const botao = estado.ultimoFoco;
+      fecharJogo();
+      abrirJogo(meta, botao);
+    }
+
+    function registrarSW() {
+      if (!('serviceWorker' in navigator)) return;
+      if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') return;
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js', { scope: './' }).catch((e) => {
+          console.warn('Service worker:', e.message);
+        });
+      });
+    }
+
+    function configurarDicaIOS() {
+      const ua = navigator.userAgent || '';
+      const ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+      if (!ios || standalone) return;
+      let visto = false;
+      try { visto = localStorage.getItem('dica-ios-vista') === '1'; } catch (e) {}
+      if (visto) return;
+
+      el.dicaIosTexto.textContent = 'Para instalar: toque em Compartilhar e escolha “Adicionar à Tela de Início”.';
+      el.dicaIos.hidden = false;
+      el.dicaIosFechar.addEventListener('click', () => {
+        el.dicaIos.hidden = true;
+        try { localStorage.setItem('dica-ios-vista', '1'); } catch (e) {}
+      });
+    }
+
+    function configurarEventos() {
+      el.atualizar.addEventListener('click', () => atualizarCatalogo({ manual: true }));
+      el.tentarNovo.addEventListener('click', () => atualizarCatalogo({ manual: true }));
+      el.voltar.addEventListener('click', fecharJogo);
+      el.recarregar.addEventListener('click', recarregarJogo);
+      document.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Escape' && !el.overlay.hidden) fecharJogo();
+      });
+      window.addEventListener('online', () => {
+        if (!estado.catalogo) atualizarCatalogo({ manual: false });
+      });
+      window.addEventListener('offline', () => {
+        if (estado.jogoAtivo) return;
+        if (estado.catalogo) setStatus('offline', 'Offline · catálogo v' + estado.versao + ' salvo');
+      });
+    }
+
+    async function iniciar() {
+      calcularBases();
+      configurarEventos();
+      configurarDicaIOS();
+      registrarSW();
+
+      if (!window.crypto || !crypto.subtle || !crypto.subtle.verify) {
+        setStatus('erro', 'Este navegador não suporta verificação segura');
+        el.vazio.hidden = false;
+        el.vazioTexto.textContent = 'Este navegador é antigo demais. Atualize o Safari ou o Chrome para usar os jogos.';
+        return;
+      }
+
+      const cache = await carregarCatalogoCache();
+      if (cache) {
+        aplicarCatalogo(cache);
+        setStatus('offline', 'Offline · catálogo v' + cache.catalogVersion + ' salvo');
+      }
+
+      await atualizarCatalogo({ silencioso: !!cache, inicial: true });
+      if (temP2P(estado.catalogo)) preaquecerRuntime();
+      preaquecerJogos();
+    }
+
+    iniciar().catch((e) => {
+      console.error(e);
+      setStatus('erro', 'Não foi possível iniciar');
+      el.vazio.hidden = false;
+      el.vazioTexto.textContent = 'Algo deu errado ao abrir o catálogo. Feche e abra o app de novo.';
+    });
+  </script>
+</body>
+</html>
