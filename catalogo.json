@@ -1,16 +1,16 @@
 {
   "schema": 1,
-  "catalogVersion": 2,
-  "generatedAt": "2026-12-09T02:44:47.914Z",
+  "catalogVersion": 3,
+  "generatedAt": "2026-12-12T05:40:03.595Z",
   "games": [
     {
       "id": "jogo-da-silaba",
       "title": "Jogo da Sílaba",
       "description": "Monte palavras e treine as sílabas de um jeito divertido.",
       "emoji": "🔤",
-      "version": "1.0.0",
-      "bytes": 53092,
-      "sha256": "e0ed7b25d4a0643821df4fba40291c0c60e039f9f26b74a0f05a89f393e31499",
+      "version": "2.0.0",
+      "bytes": 5828229,
+      "sha256": "adecc4564d23450a0ef8eec23dfb3603b6924a1b97bb39e693807ae9008121a7",
       "capabilities": []
     },
     {
@@ -19,8 +19,138 @@
       "description": "Jogo da memória para dois jogadores no mesmo aparelho.",
       "emoji": "💞",
       "version": "1.0.0",
-      "bytes": 37419,
-      "sha256": "935709af80a5f6a93f2a436007921e7350ccc698d0e3b8394c414ceb2ab48eed",
+      "bytes": 2244740,
+      "sha256": "db39331c2702a38951a1be6ff9bbcf9e45829c2f2ae2d4898cc0b683a1a1d5b7",
+      "capabilities": []
+    },
+    {
+      "id": "contando-bichinhos",
+      "title": "Contando Bichinhos",
+      "description": "Conte os bichinhos e descubra quantos são!",
+      "emoji": "🐰",
+      "version": "1.0.0",
+      "bytes": 1755917,
+      "sha256": "8a75f487084e348d3e026bb4d0020e94bb006ec255d9461a5129c653fd2eb0e5",
+      "capabilities": []
+    },
+    {
+      "id": "caca-a-letra",
+      "title": "Caça à Letra",
+      "description": "Ouça o som da letra e encontre-a no meio das outras.",
+      "emoji": "🔠",
+      "version": "1.0.0",
+      "bytes": 4832778,
+      "sha256": "81e7696e5d62cd65b63c2f3b638acff2463c73c5f4bd45b4ad51f2dea75e06ec",
+      "capabilities": []
+    },
+    {
+      "id": "rimas-divertidas",
+      "title": "Rimas Divertidas",
+      "description": "Descubra quais figuras rimam e complete a brincadeira.",
+      "emoji": "🎵",
+      "version": "1.0.0",
+      "bytes": 6773779,
+      "sha256": "53a3fc67ae65052456b92ebbadd50db5e1d92545a60de24751588bbe7cc0cbd9",
+      "capabilities": []
+    },
+    {
+      "id": "monta-palavra",
+      "title": "Monta-Palavra",
+      "description": "Junte as sílabas e monte a palavra da figura.",
+      "emoji": "🧩",
+      "version": "1.0.0",
+      "bytes": 5014926,
+      "sha256": "eabf4a3377540f632aa0fef1ff78a7dbec256b69088ea42225f885d317a1ed5d",
+      "capabilities": []
+    },
+    {
+      "id": "sequencia-maluca",
+      "title": "Sequência Maluca",
+      "description": "Descubra o padrão e complete a sequência maluca.",
+      "emoji": "🌀",
+      "version": "1.0.0",
+      "bytes": 2911568,
+      "sha256": "86978fb744257f9f070ac7728c69d15d0e31295c9085015e750375cb959f5c67",
+      "capabilities": []
+    },
+    {
+      "id": "som-dos-bichos",
+      "title": "Som dos Bichos",
+      "description": "Ouça o som e descubra qual bichinho está cantando.",
+      "emoji": "🐶",
+      "version": "1.0.0",
+      "bytes": 4016827,
+      "sha256": "c3a6505e871ad6527ca04d4a5784a8b9e9a137c4db77bce62718e8a2eba56e3f",
+      "capabilities": []
+    },
+    {
+      "id": "relogio-divertido",
+      "title": "Relógio Divertido",
+      "description": "Aprenda as horas do dia brincando com o relógio.",
+      "emoji": "🕐",
+      "version": "1.0.0",
+      "bytes": 3047789,
+      "sha256": "2b2dbf691539623cb0dbcb9a7f1b627050126ad695058d6c2b90433abd722279",
+      "capabilities": []
+    },
+    {
+      "id": "historia-magica",
+      "title": "História Mágica",
+      "description": "Ouça histórias mágicas, faça escolhas e responda perguntas.",
+      "emoji": "📖",
+      "version": "1.0.0",
+      "bytes": 6486807,
+      "sha256": "90101eeef2983fb65bbc97a3c9c8fd5a2e017a4f1bcce20102d57fd6557e77d6",
+      "capabilities": []
+    },
+    {
+      "id": "classifica-e-organiza",
+      "title": "Classifica e Organiza",
+      "description": "Separe os objetos nas caixas certas: cor, forma e tamanho.",
+      "emoji": "🧺",
+      "version": "1.0.0",
+      "bytes": 3865736,
+      "sha256": "cc067bbb756ec5431502cacdd55301bb3db809aaf071d185de10fbb645b24bd7",
+      "capabilities": []
+    },
+    {
+      "id": "memoria-de-sons",
+      "title": "Memória de Sons",
+      "description": "Ouça a sequência de sons e repita na ordem certa.",
+      "emoji": "🔊",
+      "version": "1.0.0",
+      "bytes": 2500081,
+      "sha256": "ce3548ddec6a5ed5cc3618f24f3adc471d51aa5fe8254b5737bf1a1b027b4ba7",
+      "capabilities": []
+    },
+    {
+      "id": "quebra-cabeca-de-palavras",
+      "title": "Quebra-Cabeça de Palavras",
+      "description": "Monte as palavras peça por peça e complete a figura.",
+      "emoji": "🔡",
+      "version": "1.0.0",
+      "bytes": 5174097,
+      "sha256": "65304660006757ab66b1fdab7806d4f86c6c22d87eddc731ecbb2098260d1960",
+      "capabilities": []
+    },
+    {
+      "id": "adicao-com-frutinhas",
+      "title": "Adição com Frutinhas",
+      "description": "Some as frutinhas das cestas e descubra o total.",
+      "emoji": "🍎",
+      "version": "1.0.0",
+      "bytes": 4239922,
+      "sha256": "82534b44d26615f505648c0cb42878de95fd8ebd24a34f8c9acca768ad8f2328",
+      "capabilities": []
+    },
+    {
+      "id": "labirinto-das-letras",
+      "title": "Labirinto das Letras",
+      "description": "Guie o coelhinho pelo labirinto até a cenoura.",
+      "emoji": "🥕",
+      "version": "1.0.0",
+      "bytes": 3011777,
+      "sha256": "ce985205637570fe843778b7739e531f4f8ece7fe8f6ee999ba47d3073f01cca",
       "capabilities": []
     }
   ]

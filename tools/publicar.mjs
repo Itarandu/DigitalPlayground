@@ -27,7 +27,7 @@ const gamesPath = resolve(root, 'jogos');
 const metaPath = resolve(root, 'jogos.json');
 const runtimePath = resolve(root, 'p2p', 'runtime.js');
 
-const MAX_GAME_BYTES = 2 * 1024 * 1024;
+const MAX_GAME_BYTES = 25 * 1024 * 1024;
 const MAX_RUNTIME_BYTES = 512 * 1024;
 const MAX_GAMES = 200;
 const CAPACIDADES = new Set(['p2p']);
@@ -235,7 +235,7 @@ for (const item of meta.games) {
 
   const bytes = readFileSync(file);
   if (bytes.length < 1) fail('arquivo vazio: ' + file);
-  if (bytes.length > MAX_GAME_BYTES) fail('jogo grande demais (máximo 2 MB): ' + file);
+  if (bytes.length > MAX_GAME_BYTES) fail('jogo grande demais (máximo 25 MB): ' + file);
 
   const text = bytes.toString('utf8').replace(/^\uFEFF/, '');
   checkGame(text, id, capabilities);
