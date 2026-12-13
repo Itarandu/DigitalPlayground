@@ -786,9 +786,17 @@ window.__audioLog = []; /* gancho de teste: cada narração tocada, com via e ev
 window.__estado = null; /* gancho de teste: último estado recebido em aoEstado */
 var filaAudio = [];
 var tocandoAudio = false;
+var geracaoInteracao = 0; /* correcao sintoma D: toque novo invalida a narracao pendente antiga */
+var cacheBuffers = {}; /* nome -> AudioBuffer ja decodificado (decodifica uma vez so) */
+function novaInteracao(){
+  geracaoInteracao++;
+  filaAudio = filaAudio.filter(function(i){ return i.geracao >= geracaoInteracao; });
+}
+/* destrava o audio no primeiro toque (contexto nasce suspenso fora de gesto) */
+document.addEventListener("pointerdown", function(){ obterCtx(); }, { once: true });
 function tocar(nome, depois){
   if (mudo) { if (depois) depois(); return; }
-  filaAudio.push({nome:nome, depois:depois || null});
+  filaAudio.push({nome:nome, depois:depois || null, geracao:geracaoInteracao});
   processarFila();
 }
 function processarFila(){
@@ -798,10 +806,20 @@ function processarFila(){
   var geracao = geracaoAudio;
   var ctx = obterCtx();
   if (!ctx){ fallbackAudio(item); return; }
-  carregarBytes(item.nome).then(function(ab){
-    return ctx.decodeAudioData(ab);
-  }).then(function(buffer){
-    if (geracao !== geracaoAudio){ tocandoAudio = false; return; }
+  var obterBuffer = cacheBuffers[item.nome]
+    ? Promise.resolve(cacheBuffers[item.nome])
+    : carregarBytes(item.nome).then(function(ab){
+        return ctx.decodeAudioData(ab);
+      }).then(function(buffer){
+        cacheBuffers[item.nome] = buffer;
+        return buffer;
+      });
+  obterBuffer.then(function(buffer){
+    if (geracao !== geracaoAudio){ return; }
+    if (item.geracao < geracaoInteracao){ tocandoAudio = false; processarFila(); return; }
+    var iniciar = function(){
+    if (geracao !== geracaoAudio){ return; }
+    if (item.geracao < geracaoInteracao){ tocandoAudio = false; processarFila(); return; }
     var srcNode = ctx.createBufferSource();
     srcNode.buffer = buffer;
     var ganho = ctx.createGain();
@@ -821,8 +839,16 @@ function processarFila(){
     fonteAtual = srcNode;
     window.__audioLog.push({nome:item.nome, via:"webaudio", evento:"inicio"});
     srcNode.start();
+    };
+    if (ctx.state === "suspended"){
+      var pResume = null;
+      try { pResume = ctx.resume(); } catch(e){}
+      if (pResume && pResume.then) pResume.then(iniciar, iniciar);
+      else iniciar();
+    } else iniciar();
   }).catch(function(){
-    if (geracao !== geracaoAudio){ tocandoAudio = false; return; }
+    if (geracao !== geracaoAudio){ return; }
+    if (item.geracao < geracaoInteracao){ tocandoAudio = false; processarFila(); return; }
     fallbackAudio(item);
   });
 }
@@ -859,6 +885,7 @@ function fallbackAudio(item){
 function tocarAgora(nome, depois){
   filaAudio = [];
   geracaoAudio++;
+  geracaoInteracao++;
   try { if (fonteAtual && fonteAtual._cancelar) fonteAtual._cancelar(); } catch(e){}
   try { if (fonteAtual) fonteAtual.stop(); } catch(e){}
   try { if (audioElFallback) audioElFallback.pause(); } catch(e){}
@@ -867,13 +894,18 @@ function tocarAgora(nome, depois){
   tocar(nome, depois);
 }
 function tocarSequencia(nomes, depois){
-  if (nomes.length === 0) { if (depois) depois(); return; }
-  var primeiro = nomes[0];
-  tocar(primeiro, function(){ tocarSequencia(nomes.slice(1), depois); });
+  var geracaoSeq = geracaoInteracao;
+  function passo(restantes){
+    if (geracaoSeq !== geracaoInteracao) return; /* toque novo: abandona a sequencia sem chamar o depois */
+    if (restantes.length === 0) { if (depois) depois(); return; }
+    tocar(restantes[0], function(){ passo(restantes.slice(1)); });
+  }
+  passo(nomes);
 }
 function pararAudio(){
   filaAudio = [];
   geracaoAudio++;
+  geracaoInteracao++;
   try { if (fonteAtual && fonteAtual._cancelar) fonteAtual._cancelar(); } catch(e){}
   try { if (fonteAtual) fonteAtual.stop(); } catch(e){}
   try { if (audioElFallback) audioElFallback.pause(); } catch(e){}
@@ -893,7 +925,7 @@ function fanfarra(){
       var o = ctx.createOscillator(), g = ctx.createGain();
       o.type = "triangle"; o.frequency.value = f;
       g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(0.18, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(tocandoAudio ? 0.09 : 0.18, t + 0.02); /* ducking: fanfarra a metade sob narracao */
       g.gain.exponentialRampToValueAtTime(0.001, t + 0.34);
       o.connect(g); g.connect(ctx.destination);
       o.start(t); o.stop(t + 0.36);
@@ -909,7 +941,7 @@ function pop(){
     var o = ctx.createOscillator(), g = ctx.createGain();
     o.type = "sine"; o.frequency.setValueAtTime(620, ctx.currentTime);
     o.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.09);
-    g.gain.setValueAtTime(0.12, ctx.currentTime);
+    g.gain.setValueAtTime(tocandoAudio ? 0.04 : 0.12, ctx.currentTime); /* ducking: efeito nao fala por cima da narracao */
     g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.12);
     o.connect(g); g.connect(ctx.destination);
     o.start(); o.stop(ctx.currentTime + 0.13);
@@ -1043,6 +1075,7 @@ function renderizar(estado){
       b.appendChild(badge);
     }
     b.addEventListener("click", function () {
+      novaInteracao();
       Adaptador.enviar({ tipo: "tirar_peca", slot: i });
     });
     qcEl.appendChild(b);
@@ -1074,6 +1107,7 @@ function renderizar(estado){
     /* até o pedacinho já colocado responde ao toque: o núcleo recusa com
        "ja_colocada" e o jogo narra "Esse pedacinho já está no lugar!" */
     b.addEventListener("click", function () {
+      novaInteracao();
       Adaptador.enviar({ tipo: "colocar_peca", peca: peca.id });
     });
     pecasEl.appendChild(b);
@@ -1225,15 +1259,18 @@ $("escolha-jogadores").addEventListener("click", function(e){
   pop();
 });
 $("btn-comecar").addEventListener("click", function(){
+  novaInteracao();
   Adaptador.iniciar({ nivel: nivelSel, jogadores: jogadoresSel }, { aoEstado: aoEstado, aoErro: aoErro });
 });
 $("btn-denovo").addEventListener("click", function(){
+  novaInteracao();
   Adaptador.iniciar({ nivel: nivelSel, jogadores: jogadoresSel }, { aoEstado: aoEstado, aoErro: aoErro });
 });
 $("btn-trocar").addEventListener("click", function(){
   Adaptador.enviar({ tipo: "sair" });
 });
 $("btn-proxima").addEventListener("click", function(){
+  novaInteracao();
   Adaptador.enviar({ tipo: "nova_rodada" });
 });
 $("btn-sair").addEventListener("click", function(){

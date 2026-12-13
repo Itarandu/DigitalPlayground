@@ -710,52 +710,87 @@ window.__estado = null; /* gancho de teste: último estado recebido via aoEstado
 window.__eventosLog = []; /* gancho de teste: eventos recebidos via aoEstado */
 var filaAudio = [];
 var tocandoAudio = false;
+var geracaoInteracao = 0; /* toque novo da criança cancela a fila pendente */
+var cacheBuffers = {}; /* AudioBuffer decodificado por nome, uma vez só */
+function novaInteracao(){
+  geracaoInteracao++;
+  filaAudio = filaAudio.filter(function(i){ return i.geracao >= geracaoInteracao; });
+}
+/* destrava o áudio no primeiro toque da criança */
+document.addEventListener("pointerdown", function(){ obterCtx(); }, { once: true });
 function tocar(nome, depois){
   if (mudo) { if (depois) depois(); return; }
-  filaAudio.push({nome:nome, depois:depois || null});
+  filaAudio.push({nome:nome, depois:depois || null, geracao:geracaoInteracao});
   processarFila();
 }
 function processarFila(){
-  if (tocandoAudio || filaAudio.length === 0) return;
+  if (tocandoAudio) return;
+  /* descarta pendentes de interações antigas, sem chamar o depois deles */
+  while (filaAudio.length > 0 && filaAudio[0].geracao < geracaoInteracao) filaAudio.shift();
+  if (filaAudio.length === 0) return;
   tocandoAudio = true;
   var item = filaAudio.shift();
   var geracao = geracaoAudio;
   var ctx = obterCtx();
   if (!ctx){ fallbackAudio(item); return; }
-  carregarBytes(item.nome).then(function(ab){
-    return ctx.decodeAudioData(ab);
-  }).then(function(buffer){
-    if (geracao !== geracaoAudio){ tocandoAudio = false; return; }
-    var srcNode = ctx.createBufferSource();
-    srcNode.buffer = buffer;
-    var ganho = ctx.createGain();
-    ganho.gain.value = 1.0;
-    srcNode.connect(ganho); ganho.connect(ctx.destination);
-    var terminado = false;
-    var cancelado = false;
-    srcNode._cancelar = function(){ cancelado = true; };
-    srcNode.onended = function(){
-      if (terminado) return; terminado = true;
-      if (cancelado) return;
-      fonteAtual = null; tocandoAudio = false;
-      window.__audioLog.push({nome:item.nome, via:"webaudio", evento:"fim"});
-      if (item.depois) item.depois();
-      processarFila();
+  var promessaBuffer;
+  if (cacheBuffers[item.nome]){
+    promessaBuffer = Promise.resolve(cacheBuffers[item.nome]);
+  } else {
+    promessaBuffer = carregarBytes(item.nome).then(function(ab){
+      return ctx.decodeAudioData(ab);
+    }).then(function(buffer){
+      cacheBuffers[item.nome] = buffer; /* decodifica uma vez só por nome */
+      return buffer;
+    });
+  }
+  promessaBuffer.then(function(buffer){
+    if (geracao !== geracaoAudio){ tocandoAudio = false; processarFila(); return; }
+    if (item.geracao < geracaoInteracao){ tocandoAudio = false; processarFila(); return; } /* fala antiga não começa */
+    var iniciar = function(){
+      if (geracao !== geracaoAudio || item.geracao < geracaoInteracao){
+        tocandoAudio = false; processarFila(); return;
+      }
+      var srcNode = ctx.createBufferSource();
+      srcNode.buffer = buffer;
+      var ganho = ctx.createGain();
+      ganho.gain.value = 1.0;
+      srcNode.connect(ganho); ganho.connect(ctx.destination);
+      var terminado = false;
+      var cancelado = false;
+      srcNode._cancelar = function(){ cancelado = true; };
+      srcNode.onended = function(){
+        if (terminado) return; terminado = true;
+        if (cancelado) return; /* tocarAgora/pararAudio já assumiu o controle */
+        fonteAtual = null; tocandoAudio = false;
+        window.__audioLog.push({nome:item.nome, via:"webaudio", evento:"fim"});
+        if (item.depois && item.geracao === geracaoInteracao) item.depois();
+        processarFila();
+      };
+      fonteAtual = srcNode;
+      window.__audioLog.push({nome:item.nome, via:"webaudio", evento:"inicio"});
+      srcNode.start();
     };
-    fonteAtual = srcNode;
-    window.__audioLog.push({nome:item.nome, via:"webaudio", evento:"inicio"});
-    srcNode.start();
+    if (ctx.state === "suspended"){
+      var p = null;
+      try { p = ctx.resume(); } catch(e){}
+      if (p && p.then) p.then(iniciar, iniciar); else iniciar();
+    } else {
+      iniciar();
+    }
   }).catch(function(){
-    if (geracao !== geracaoAudio){ tocandoAudio = false; return; }
+    if (geracao !== geracaoAudio){ tocandoAudio = false; processarFila(); return; }
+    if (item.geracao < geracaoInteracao){ tocandoAudio = false; processarFila(); return; }
     fallbackAudio(item);
   });
 }
 function fallbackAudio(item){
+  if (item.geracao < geracaoInteracao){ tocandoAudio = false; processarFila(); return; }
   var uri = uriAudio(item.nome);
   if (!uri){ /* sem arquivo: registra e segue, sem erro de console */
     tocandoAudio = false;
     window.__audioLog.push({nome:item.nome, via:"ausente", evento:"erro"});
-    if (item.depois) item.depois();
+    if (item.depois && item.geracao === geracaoInteracao) item.depois();
     processarFila();
     return;
   }
@@ -765,13 +800,13 @@ function fallbackAudio(item){
     el.onended = function(){
       tocandoAudio = false;
       window.__audioLog.push({nome:item.nome, via:"audio-element", evento:"fim"});
-      if (item.depois) item.depois();
+      if (item.depois && item.geracao === geracaoInteracao) item.depois();
       processarFila();
     };
     el.onerror = function(){
       tocandoAudio = false;
       window.__audioLog.push({nome:item.nome, via:"audio-element", evento:"erro"});
-      if (item.depois) item.depois();
+      if (item.depois && item.geracao === geracaoInteracao) item.depois();
       processarFila();
     };
     el.src = uri;
@@ -779,16 +814,17 @@ function fallbackAudio(item){
     var p = el.play();
     if (p && p.catch) p.catch(function(){
       tocandoAudio = false;
-      if (item.depois) item.depois();
+      if (item.depois && item.geracao === geracaoInteracao) item.depois();
       processarFila();
     });
   }catch(e){
     tocandoAudio = false;
-    if (item.depois) item.depois();
+    if (item.depois && item.geracao === geracaoInteracao) item.depois();
     processarFila();
   }
 }
 function tocarAgora(nome, depois){
+  geracaoInteracao++;
   filaAudio = [];
   geracaoAudio++;
   try { if (fonteAtual && fonteAtual._cancelar) fonteAtual._cancelar(); } catch(e){}
@@ -799,11 +835,16 @@ function tocarAgora(nome, depois){
   tocar(nome, depois);
 }
 function tocarSequencia(nomes, depois){
-  if (nomes.length === 0) { if (depois) depois(); return; }
-  var primeiro = nomes[0];
-  tocar(primeiro, function(){ tocarSequencia(nomes.slice(1), depois); });
+  var geracaoSeq = geracaoInteracao;
+  function passo(restantes){
+    if (geracaoSeq !== geracaoInteracao) return; /* toque novo aborta, sem o depois final */
+    if (restantes.length === 0) { if (depois) depois(); return; }
+    tocar(restantes[0], function(){ passo(restantes.slice(1)); });
+  }
+  passo(nomes);
 }
 function pararAudio(){
+  geracaoInteracao++;
   filaAudio = [];
   geracaoAudio++;
   try { if (fonteAtual && fonteAtual._cancelar) fonteAtual._cancelar(); } catch(e){}
@@ -821,7 +862,7 @@ function pop(){
     var o = ctx.createOscillator(), g = ctx.createGain();
     o.type = "sine"; o.frequency.setValueAtTime(620, ctx.currentTime);
     o.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.09);
-    g.gain.setValueAtTime(0.12, ctx.currentTime);
+    g.gain.setValueAtTime(tocandoAudio ? 0.04 : 0.12, ctx.currentTime);
     g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.12);
     o.connect(g); g.connect(ctx.destination);
     o.start(); o.stop(ctx.currentTime + 0.13);
@@ -845,7 +886,7 @@ function palmas(){
       filtro.type = "bandpass"; filtro.frequency.value = 1800; filtro.Q.value = 0.8;
       var g = ctx.createGain();
       var t0 = ctx.currentTime + atraso;
-      g.gain.setValueAtTime(0.25, t0);
+      g.gain.setValueAtTime(tocandoAudio ? 0.125 : 0.25, t0);
       g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
       src.connect(filtro); filtro.connect(g); g.connect(ctx.destination);
       src.start(t0);
@@ -994,6 +1035,7 @@ function construirGrade(estado){
     leg.textContent = nomeDe(palavra);
     btn.appendChild(img); btn.appendChild(leg);
     btn.addEventListener("click", function(){
+      novaInteracao();
       ultimoElementoTocado = btn;
       pop();
       btn.classList.remove("pulo"); void btn.offsetWidth; btn.classList.add("pulo");
@@ -1059,11 +1101,13 @@ $("escolha-jogadores").addEventListener("click", function(e){
   pop();
 });
 $("btn-comecar").addEventListener("click", function(){
+  novaInteracao();
   chaveGrade = null;
   aguardandoInicio = true;
   Adaptador.iniciar({ nivel: selNivel, jogadores: selJogadores }, callbacks);
 });
 $("btn-denovo").addEventListener("click", function(){
+  novaInteracao();
   chaveGrade = null;
   aguardandoInicio = true;
   Adaptador.iniciar({ nivel: selNivel, jogadores: selJogadores }, callbacks);
@@ -1073,11 +1117,13 @@ $("btn-trocar").addEventListener("click", function(){
   mostrarTela("tela-inicio");
 });
 $("btn-proxima").addEventListener("click", function(){
+  novaInteracao();
   pop();
   Adaptador.enviar({ tipo: "nova_rodada" });
 });
 $("alvo-palavra").addEventListener("click", function(){
   if (!estadoAtual || !estadoAtual.alvo) return;
+  novaInteracao();
   tocarAgora("palavra-" + estadoAtual.alvo);
 });
 $("btn-som").addEventListener("click", function(){

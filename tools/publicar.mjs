@@ -31,6 +31,7 @@ const MAX_GAME_BYTES = 25 * 1024 * 1024;
 const MAX_RUNTIME_BYTES = 512 * 1024;
 const MAX_GAMES = 200;
 const CAPACIDADES = new Set(['p2p']);
+const FAIXAS_ETARIAS = new Set(['3-4', '5-6', '7-8', '9-12']);
 
 const ID_RE = /^[a-z0-9](?:[a-z0-9-]{0,38}[a-z0-9])?$/;
 const VERSION_RE = /^\d+\.\d+\.\d+$/;
@@ -205,6 +206,12 @@ for (const item of meta.games) {
   if (emoji.length > 8) fail('emoji inválido para ' + id);
   if (!VERSION_RE.test(version)) fail('versão inválida para ' + id + ' (use x.y.z).');
 
+  const faixaEtaria = item.faixaEtaria;
+  if (!FAIXAS_ETARIAS.has(faixaEtaria)) {
+    fail('faixaEtaria inválida para ' + id + ': ' + JSON.stringify(faixaEtaria) +
+      ' (obrigatória; use "3-4", "5-6", "7-8" ou "9-12").');
+  }
+
   let capabilities = [];
   if (item.capabilities !== undefined) {
     if (!Array.isArray(item.capabilities)) fail('capabilities inválidas para ' + id + '.');
@@ -246,6 +253,7 @@ for (const item of meta.games) {
     description,
     emoji,
     version,
+    faixaEtaria,
     bytes: bytes.length,
     sha256: createHash('sha256').update(bytes).digest('hex'),
     capabilities

@@ -179,6 +179,25 @@
       grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
       gap: 16px;
     }
+    .secao-faixa {
+      grid-column: 1 / -1;
+      margin-top: 14px;
+    }
+    .secao-faixa:first-child { margin-top: 0; }
+    .secao-faixa-titulo {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: linear-gradient(140deg, #ffe7f1, #e9e4ff);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.9), var(--shadow-soft);
+      color: #5d4a70;
+      font-size: clamp(16px, 4.5vw, 20px);
+      font-weight: 800;
+      letter-spacing: 0.01em;
+    }
     .cartao {
       position: relative;
       display: flex;
@@ -615,7 +634,9 @@
     const MAX_JOGOS = 200;
     const CAPACIDADES = new Set(['p2p']);
     const CHAVES_CATALOGO = new Set(['schema', 'catalogVersion', 'generatedAt', 'games']);
-    const CHAVES_JOGO = new Set(['id', 'title', 'description', 'emoji', 'version', 'bytes', 'sha256', 'capabilities', 'players']);
+    const CHAVES_JOGO = new Set(['id', 'title', 'description', 'emoji', 'version', 'faixaEtaria', 'bytes', 'sha256', 'capabilities', 'players']);
+    const FAIXAS_ETARIAS = ['3-4', '5-6', '7-8', '9-12'];
+    const FAIXA_TITULOS = { '3-4': '3 a 4 anos', '5-6': '5 a 6 anos', '7-8': '7 a 8 anos', '9-12': '9 a 12 anos' };
     const ORIGENS_CDN = new Set(['https://cdn.jsdelivr.net', 'https://raw.githubusercontent.com']);
     const ORIGEM_P2P = 'wss://0.peerjs.com';
     const TIMEOUT_REDE = 14000;
@@ -893,8 +914,17 @@
           players = { min, max };
         }
 
+        // Catálogos antigos (v3, em cache) não têm faixaEtaria: ausente vale '5-6'.
+        let faixaEtaria = '5-6';
+        if (g.faixaEtaria !== undefined) {
+          if (typeof g.faixaEtaria !== 'string' || !FAIXAS_ETARIAS.includes(g.faixaEtaria)) {
+            throw erro('catalogo', 'Faixa etária inválida.');
+          }
+          faixaEtaria = g.faixaEtaria;
+        }
+
         games.push({
-          id, title, description, emoji, version,
+          id, title, description, emoji, version, faixaEtaria,
           bytes: g.bytes,
           sha256: g.sha256.toLowerCase(),
           capabilities,
@@ -1015,6 +1045,15 @@
       return p.min === p.max ? (p.min + ' jogadores') : (p.min + '–' + p.max + ' jogadores');
     }
 
+    function agruparPorFaixa(games) {
+      const grupos = [];
+      for (const faixa of FAIXAS_ETARIAS) {
+        const doGrupo = games.filter((g) => (g.faixaEtaria || '5-6') === faixa);
+        if (doGrupo.length) grupos.push({ faixa, titulo: FAIXA_TITULOS[faixa], jogos: doGrupo });
+      }
+      return grupos;
+    }
+
     function renderizar() {
       el.grade.replaceChildren();
       const cat = estado.catalogo;
@@ -1027,7 +1066,17 @@
       el.vazio.hidden = true;
       const frag = document.createDocumentFragment();
 
-      for (const g of cat.games) {
+      for (const grupo of agruparPorFaixa(cat.games)) {
+        const secao = document.createElement('section');
+        secao.className = 'secao-faixa';
+        secao.setAttribute('aria-label', grupo.titulo);
+        const tituloSecao = document.createElement('h2');
+        tituloSecao.className = 'secao-faixa-titulo';
+        tituloSecao.textContent = grupo.titulo;
+        secao.append(tituloSecao);
+        frag.append(secao);
+
+      for (const g of grupo.jogos) {
         const card = document.createElement('article');
         card.className = 'cartao';
         card.dataset.id = g.id;
@@ -1074,6 +1123,7 @@
 
         card.append(topo, titulo, desc, meta, botao);
         frag.append(card);
+      }
       }
 
       el.grade.append(frag);
